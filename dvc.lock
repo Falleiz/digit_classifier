@@ -1,0 +1,87 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python src/preprocess.py
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: 9e32168dbc9928855c28490cf090c406.dir
+      size: 66544848
+      nfiles: 9
+    - path: src/preprocess.py
+      hash: md5
+      md5: 3ae934e94c9e68c393ad619ce0dbfaae
+      size: 2046
+    params:
+      params.yaml:
+        prepare.random_seed: 42
+        prepare.train_ratio: 0.8
+        prepare.validation_ratio: 0.2
+    outs:
+    - path: data/processed/test_loader.pkl
+      hash: md5
+      md5: 5765b81396e2f01d92bac150b48681c6
+      size: 7922076
+    - path: data/processed/train_loader.pkl
+      hash: md5
+      md5: 84ca727772b95c13e33a610216eb6c4d
+      size: 47666072
+    - path: data/processed/val_loader.pkl
+      hash: md5
+      md5: 8a2ad00d04dc6a8a77d1e8e7dd11b354
+      size: 47558113
+  train:
+    cmd: python src/train.py
+    deps:
+    - path: data/processed/train_loader.pkl
+      hash: md5
+      md5: 84ca727772b95c13e33a610216eb6c4d
+      size: 47666072
+    - path: data/processed/val_loader.pkl
+      hash: md5
+      md5: 8a2ad00d04dc6a8a77d1e8e7dd11b354
+      size: 47558113
+    - path: src/train.py
+      hash: md5
+      md5: d994829a037b55529b7fae781f4b7905
+      size: 3748
+    params:
+      params.yaml:
+        train.batch_size: 64
+        train.dropout: 0.3
+        train.epochs: 5
+        train.hidden_size: 128
+        train.learning_rate: 0.001
+    outs:
+    - path: metrics/training_metrics.json
+      hash: md5
+      md5: a00a462e0931f8d2cbe5cd0bdc2d382f
+      size: 335
+    - path: models/digit_classifier.pth
+      hash: md5
+      md5: d50c3a426f6b4a37c7f280ecab0c1f15
+      size: 440833
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+    - path: data/processed/test_loader.pkl
+      hash: md5
+      md5: 5765b81396e2f01d92bac150b48681c6
+      size: 7922076
+    - path: models/digit_classifier.pth
+      hash: md5
+      md5: d50c3a426f6b4a37c7f280ecab0c1f15
+      size: 440833
+    - path: src/evaluate.py
+      hash: md5
+      md5: 109398abf885fa4f18b69c8fa180be3c
+      size: 2308
+    params:
+      params.yaml:
+        evaluate.confidence_threshold: 0.8
+        evaluate.test_batch_size: 1000
+    outs:
+    - path: metrics/test_metrics.json
+      hash: md5
+      md5: 085327f7574547e193c51e45a80ce315
+      size: 1568

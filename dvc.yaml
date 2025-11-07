@@ -1,0 +1,45 @@
+stages:
+  prepare:
+    cmd: python src/preprocess.py
+    deps:
+      - src/preprocess.py
+      - data/raw
+    params:
+      - prepare.train_ratio
+      - prepare.validation_ratio
+      - prepare.random_seed
+    outs:
+      - data/processed/train_loader.pkl
+      - data/processed/val_loader.pkl
+      - data/processed/test_loader.pkl
+
+  train:
+    cmd: python src/train.py
+    deps:
+      - src/train.py
+      - data/processed/train_loader.pkl
+      - data/processed/val_loader.pkl
+    params:
+      - train.batch_size
+      - train.epochs
+      - train.learning_rate
+      - train.hidden_size
+      - train.dropout
+    outs:
+      - models/digit_classifier.pth
+    metrics:
+      - metrics/training_metrics.json:
+          cache: false
+
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+      - src/evaluate.py
+      - models/digit_classifier.pth
+      - data/processed/test_loader.pkl
+    params:
+      - evaluate.test_batch_size
+      - evaluate.confidence_threshold
+    metrics:
+      - metrics/test_metrics.json:
+          cache: false
